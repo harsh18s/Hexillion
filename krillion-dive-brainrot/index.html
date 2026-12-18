@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Krillion Dive brainrot edition</title>
+<meta name="claude:search" content="A meme-filled classroom STEM trivia game where the rarest correct answer sinks deepest. Teams answer on marker boards while a host scores them on a big screen, with meme pop-ups, a 6-7 button and a bonus brainrot dive. Pixel-art krill sink through dark ocean zones. Also known as a brainrot quiz or meme Krillion game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#1E1140;--black:#0B0A14;--gold:#E8B84B;--amber:#D89A3E;--blue:#3A6EA5;--red:#E85A2A;--ink:#fff;--soft:#cfc6ea;--field:#2a1b59;--line:#57449a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--black);color:var(--ink);font:400 22px/1.35 'Jersey 15',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Jersey 15',system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:0;background:var(--field);font-weight:400;cursor:pointer}
+button{box-shadow:inset 0 -4px #0006,0 0 0 3px var(--black),0 0 0 5px var(--line)}button:active{box-shadow:inset 0 4px #0006,0 0 0 3px var(--black),0 0 0 5px var(--line)}
+button:hover{background:#3d2a75}
+button.go{background:var(--gold);color:var(--deep)}button.go:hover{background:#f3ca69}
+button:disabled{opacity:.35;cursor:not-allowed}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:3px solid var(--line);border-radius:0;background:var(--deep);font-size:20px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;min-height:100%;grid-template-columns:minmax(0,1fr)}
+.ocean{position:relative;height:290px;overflow:hidden;background:#1E1140}
+#sea{position:absolute;left:0;top:0;width:100%;height:270%;transition:transform 1.6s cubic-bezier(.3,.1,.2,1);will-change:transform}
+.tick{position:absolute;right:0;font-size:16px;font-weight:400;opacity:.75;padding-right:30px;transform:translateY(-50%)}.tick::after{content:'';position:absolute;right:0;top:50%;width:22px;border-top:2px solid}
+.zone{position:absolute;left:0;right:0;height:18.6%}
+.zone b{position:absolute;left:14px;top:8px;width:19%;font-size:17px;line-height:1.2;opacity:.9}
+.zone::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:24px;background:repeating-conic-gradient(var(--z) 0 25%,#0000 0 50%) 0 100%/24px 24px}
+.life{image-rendering:pixelated}
+.star{position:absolute;background:#fff}
+.life{position:absolute;pointer-events:none}
+.diver{position:absolute;transform:translate(-50%,-50%);transition:top 1.6s cubic-bezier(.3,.1,.2,1);text-align:center;z-index:2}
+.diver svg{width:min(100%,84px);display:block;margin:auto;animation:bob 1.6s steps(2,jump-none) infinite}
+ #pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:6;text-align:center;padding:16px}
+#pop b{display:block;font-size:clamp(36px,5.4vw,80px);line-height:1;color:#E8B84B;text-shadow:5px 5px 0 #0B0A14,-2px -2px 0 #0B0A14;animation:pop 1.8s steps(8) forwards}
+#pop.big{background:#0B0A14cc}#pop.big b{font-size:clamp(90px,16vw,220px);animation-duration:2.6s}
+.ss{display:flex;align-items:center;gap:4vw}.ss i{width:clamp(48px,8vw,110px);animation:weigh .45s steps(2,jump-none) infinite alternate}.ss i:last-child{animation-direction:alternate-reverse}
+@keyframes weigh{from{transform:translateY(-30%)}to{transform:translateY(30%)}}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}14%{transform:scale(1.18) rotate(3deg);opacity:1}24%{transform:scale(1) rotate(0)}82%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+.replay #sea,.replay .diver{transition-duration:5s}
+.diver.up svg{opacity:.55}.diver span{display:block;font-size:17px;font-weight:400;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 2px #000}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.bub{position:absolute;bottom:-20px;border:3px solid #9fc8ff77;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-1100px)}}
+@media(max-width:859px){.ocean{height:330px}.diver svg{width:min(100%,50px)}.diver span{font-size:16px}.zone b{width:auto;font-size:16px;line-height:1.15;top:5px}}
+@media(min-width:860px){.app{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);height:100%}.ocean{height:auto;order:2}.side{overflow-y:auto}}
+</style>
+<div class="app">
+<div class="ocean" id="ocean" role="group" aria-label="Ocean depth chart"></div>
+
+<style>
+.side{display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:16px clamp(16px,3vw,40px)}
+header h1{font-size:clamp(30px,3vw,40px);font-weight:400}
+header button{font-size:18px;padding:6px 12px}
+nav{display:flex;gap:12px;padding:0 clamp(16px,3vw,40px)}
+nav button{flex:1;border-radius:0;background:#2d1d5a}
+nav button[aria-current=true]{background:var(--gold);color:var(--deep)}
+main{flex:1;padding:24px clamp(16px,3vw,40px) 32px;display:flex;flex-direction:column;gap:20px}
+h2{font-size:clamp(34px,3.6vw,48px);font-weight:400}h3{font-size:22px;font-weight:400}
+.soft{color:var(--soft);max-width:65ch;font-weight:400}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.chips button{text-align:left;line-height:1.25;display:flex;gap:8px;justify-content:space-between;align-items:center}
+[aria-pressed=true]{background:var(--gold)!important;color:var(--deep)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.team{display:flex;gap:8px;align-items:center}.team i,.sc i{flex:none;width:18px;height:18px}
+.team button{padding:0;width:44px;flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+label{font-weight:400;display:grid;gap:4px}
+.big{font-family:'Jersey 15',system-ui,sans-serif;font-weight:400;font-size:clamp(40px,5.6vw,84px);line-height:1.12;text-wrap:balance}
+.clock{display:flex;align-items:center;gap:16px}.clock .num{font-size:clamp(60px,7vw,100px);font-weight:400;color:var(--gold);min-width:2.1em;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:20px;background:var(--deep);overflow:hidden}.bar i{-webkit-mask:repeating-linear-gradient(90deg,#000 0 12px,#0000 12px 16px);mask:repeating-linear-gradient(90deg,#000 0 12px,#0000 12px 16px);display:block;height:100%;background:var(--gold);width:100%}
+.low .num{color:#ff8a5f}.low .bar i{background:var(--red)}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sc strong{display:flex;gap:8px;align-items:center;font-size:22px;overflow-wrap:anywhere}
+.pts{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}b,strong,small{font-weight:400}.pts button{min-width:54px;padding:6px 8px}
+.foot{position:sticky;bottom:0;z-index:3;background:var(--black);padding-bottom:14px;margin:auto -6px -14px;padding-inline:6px;justify-content:space-between;padding-top:8px}
+.ans{background:var(--deep);padding:14px 18px;display:grid;gap:6px}
+.chk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.chk input{flex:1 1 220px;width:auto}.chk span{flex:1 1 220px;color:var(--gold)}.h{color:var(--gold)}
+.rank{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:25px;font-weight:400}.rank .num{font-size:44px;margin-left:auto;white-space:nowrap}
+.ed{display:grid;gap:8px;padding:14px;background:var(--deep)}
+.item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.item strong{flex:1 1 180px}
+@media(max-width:560px){.sc{grid-template-columns:minmax(0,1fr)}.pts{justify-content:flex-start}nav button{padding:8px 6px;font-size:18px}}
+</style>
+<div class="side">
+<header><h1>Krillion Dive <span style="color:var(--gold)">brainrot edition</span></h1><div class="row"><button id="sixseven" title="Or press 6 then 7">6-7</button><button id="snd">Sound: on</button><button id="mus">Music: on</button><button id="full">Full screen</button><button id="quit" hidden>Leave game</button></div></header>
+<nav id="nav"><button data-tab="team">Team game</button><button data-tab="solo">Solo dive</button><button data-tab="mine">My prompts</button></nav>
+<main id="main"><p>Filling the ocean…</p></main>
+</div>
+</div>
+
+<script>
+const DIVES=[
+{id:"b01",age:0,n:1,t:"Weird Animals",c:"animals that lay eggs, live in the sea, come out at night, or have lots of legs.",p:[
+ ["Name an animal that lays eggs.", "Chicken, duck, snake, turtle", "Platypus, echidna, octopus, crocodile"],
+ ["Name an animal that lives in the ocean.", "Shark, whale, dolphin, fish", "Narwhal, sea cucumber, manta ray, anglerfish"],
+ ["Name an animal with more than 4 legs.", "Spider, ant, bee, crab", "Centipede, scorpion, lobster, horseshoe crab"],
+ ["Name an animal that comes out at night.", "Owl, bat, raccoon", "Hedgehog, aardvark, firefly, kiwi"],
+ ["Name an animal with a shell.", "Turtle, snail, crab, clam", "Nautilus, barnacle, scallop, hermit crab"],
+ ["Name a bird that can’t fly.", "Penguin, ostrich", "Emu, kiwi, cassowary, kakapo, rhea"],
+ ["Name an animal that starts with S.", "Snake, shark, spider, sheep", "Salamander, sloth, stingray, skunk"]]},
+{id:"b02",age:0,n:2,t:"Space",c:"things in space, things astronauts use, space jobs, and things in the sky.",p:[
+ ["Name something in space that isn’t a planet.", "Moon, star, Sun, rocket", "Nebula, comet, asteroid, satellite"],
+ ["Name a planet in our solar system.", "Earth, Mars, Jupiter, Saturn", "Neptune, Uranus, Mercury, Venus"],
+ ["Name something an astronaut needs in space.", "Air, food, water, spacesuit", "Radio, toilet, sleeping bag, treadmill"],
+ ["Name something that gives off its own light.", "Sun, lamp, fire", "Firefly, lightning, lava, anglerfish"],
+ ["Name a job that helps people get to space.", "Astronaut, pilot, scientist, engineer", "Doctor, welder, programmer, spacesuit maker"],
+ ["Name something you can see in the sky.", "Sun, Moon, clouds, birds", "Northern lights, meteor, rainbow, satellite"],
+ ["Name something that can fly.", "Bird, airplane, bat, bee", "Drone, kite, ladybug, hot-air balloon"]]},
+{id:"b03",age:0,n:3,t:"Robots and Machines",c:"robot jobs, robot parts, and things with wheels, batteries or buttons.",p:[
+ ["Name a job a robot can do.", "Vacuum, build cars, carry things", "Milk cows, explore Mars, sort packages, deliver food"],
+ ["Name a part of a robot.", "Wheel, battery, motor, arm", "Sensor, gripper, gear, antenna"],
+ ["Name something with wheels.", "Car, bike, bus, truck", "Shopping cart, wheelchair, suitcase, Mars rover"],
+ ["Name something that can run on a battery.", "Phone, remote, flashlight, toy", "Hearing aid, smoke alarm, watch, electric scooter"],
+ ["Name a simple machine, or something that works like one.", "Lever, ramp, pulley, wheel", "Wedge, screw, seesaw, doorstop"],
+ ["Name something with a button you press.", "Remote, elevator, doorbell, game controller", "Crosswalk signal, vending machine, camera, microwave"],
+ ["Name a machine you’d find in a kitchen.", "Fridge, oven, toaster, microwave", "Blender, dishwasher, waffle maker, can opener"]]},
+{id:"b04",age:0,n:4,t:"Ice and Snow",c:"snowy animals, winter sports, cold things, and ways to move on snow.",p:[
+ ["Name an animal that lives where it’s snowy.", "Polar bear, penguin, wolf", "Musk ox, walrus, snowy owl, Arctic hare"],
+ ["Name something that is always very cold.", "Ice, snow, ice cream, freezer", "Glacier, dry ice, Pluto, the South Pole"],
+ ["Name a winter sport.", "Hockey, skating, skiing, snowboarding", "Curling, luge, bobsled, biathlon"],
+ ["Name something you wear in winter.", "Coat, hat, gloves, boots", "Earmuffs, long johns, balaclava, snow pants"],
+ ["Name something that melts when it gets hot.", "Ice, snow, chocolate, butter", "Wax, cheese, gold, glass"],
+ ["Name a way to move across snow or ice.", "Ski, skate, sled, snowboard", "Snowshoes, dogsled, snowmobile, icebreaker ship"],
+ ["Name a country that gets snow.", "Canada, United States, Russia", "Japan, Switzerland, Mongolia, Iceland, Chile"]]},
+{id:"b05",age:0,n:5,t:"Dinosaurs and Fossils",c:"dinosaur names, extinct animals, what animals eat, and fossil-hunting tools.",p:[
+ ["Name a dinosaur.", "T. rex, Triceratops, Velociraptor", "Ankylosaurus, Spinosaurus, Parasaurolophus, Iguanodon"],
+ ["Name something that can turn into a fossil or leave one.", "Bone, shell, tooth, footprint", "Poop, egg, leaf, feather"],
+ ["Name an animal alive today that has horns.", "Cow, goat, rhino", "Bison, yak, gazelle, oryx"],
+ ["Name a plant-eating animal, alive or extinct.", "Cow, rabbit, horse, giraffe", "Triceratops, koala, manatee, iguana"],
+ ["Name a meat-eating animal, alive or extinct.", "Lion, tiger, shark, T. rex", "Praying mantis, Allosaurus, orca, Komodo dragon"],
+ ["Name an extinct animal that wasn’t a dinosaur.", "Woolly mammoth, sabre-toothed cat, dodo", "Trilobite, passenger pigeon, giant ground sloth, megalodon"],
+ ["Name a tool a fossil hunter might use.", "Shovel, brush, hammer", "Chisel, trowel, magnifying glass, map"]]},
+{id:"b06",age:0,n:6,t:"Bridges and Buildings",c:"building materials, famous buildings, shapes, and construction machines.",p:[
+ ["Name a material you can build with.", "Wood, brick, concrete, metal", "Bamboo, glass, straw, clay, ice"],
+ ["Name a famous building or tower.", "CN Tower, Eiffel Tower", "Taj Mahal, Burj Khalifa, Colosseum, Leaning Tower of Pisa"],
+ ["Name a shape.", "Circle, square, triangle, rectangle", "Hexagon, trapezoid, cylinder, rhombus"],
+ ["Name something a bridge can go over.", "River, road, water", "Train tracks, canyon, valley, another bridge"],
+ ["Name an animal that builds its own home.", "Bird, beaver, bee, ant", "Termite, wasp, prairie dog, trapdoor spider"],
+ ["Name a vehicle you’d see at a construction site.", "Digger, dump truck, crane, bulldozer", "Cement mixer, forklift, road roller, backhoe"],
+ ["Name a part of a house.", "Door, window, roof, wall", "Chimney, attic, foundation, gutter"]]},
+{id:"b11",age:1,n:1,t:"The Human Body",c:"names of bones, muscles, organs and joints, and things your body does by itself.",p:[
+ ["Name a bone.", "Skull, rib, spine", "Femur, clavicle, patella, stapes"],
+ ["Name an organ.", "Heart, brain, lungs, stomach", "Pancreas, spleen, gallbladder, skin"],
+ ["Name something your body does without you thinking.", "Breathe, blink, heartbeat", "Digest, shiver, sweat, hiccup"],
+ ["Name a muscle.", "Biceps, abs", "Diaphragm, hamstring, deltoid, tongue"],
+ ["Name something found in blood.", "Red blood cells, oxygen, water", "Platelets, plasma, sugar, hormones"],
+ ["Name a joint that bends.", "Knee, elbow, shoulder", "Knuckle, jaw, ankle, wrist"],
+ ["Name a body part you have more than two of.", "Fingers, toes, teeth", "Ribs, taste buds, eyelashes, vertebrae"]]},
+{id:"b12",age:1,n:2,t:"Space",c:"moons, constellations, astronauts, spacecraft and types of star.",p:[
+ ["Name a moon of any planet.", "The Moon, Europa, Titan", "Phobos, Ganymede, Triton, Enceladus"],
+ ["Name a spacecraft or space mission.", "Apollo 11, the space station", "Voyager 1, Cassini, Artemis, Sputnik"],
+ ["Name a constellation or star pattern.", "Big Dipper, Orion", "Cassiopeia, Scorpius, Cygnus, Leo"],
+ ["Name someone who has been to space.", "Neil Armstrong, Buzz Aldrin, Chris Hadfield", "Roberta Bondar, Valentina Tereshkova, Marc Garneau, Yuri Gagarin"],
+ ["Name something in our solar system that isn’t a planet.", "Sun, Moon, asteroids", "Kuiper Belt, Ceres, Halley’s Comet, Pluto"],
+ ["Name something astronauts must do differently in space.", "Sleep, eat, walk", "Wash their hair, exercise, use the toilet, drink"],
+ ["Name a type of star.", "Red giant, yellow dwarf", "White dwarf, neutron star, red dwarf, supergiant"]]},
+{id:"b13",age:1,n:3,t:"Robots and Code",c:"sensors, coding languages, Scratch block groups, robots, and things with gears.",p:[
+ ["Name a sensor a robot could use.", "Light, touch, camera, distance", "Gyroscope, infrared, temperature, colour"],
+ ["Name a group of blocks in Scratch.", "Motion, Looks, Sound, Events", "Operators, Sensing, Control, My Blocks"],
+ ["Name a coding language.", "Scratch, Python, Java", "Rust, Kotlin, Swift, Lua, C++"],
+ ["Name something with a computer inside.", "Phone, laptop, tablet, game console", "Car, fridge, traffic light, pacemaker"],
+ ["Name a robot, real or from a story.", "R2-D2, WALL-E, Roomba", "Perseverance, ASIMO, Spot, Baymax"],
+ ["Name a way to send data.", "Wi-Fi, Bluetooth, USB cable", "Infrared, fibre optics, radio, QR code"],
+ ["Name something with gears inside.", "Bike, clock, car", "Wind-up toy, drill, can opener, hand mixer"]]},
+{id:"b14",age:1,n:4,t:"Wild Weather",c:"types of storm and cloud, weather tools, natural disasters and deserts.",p:[
+ ["Name a type of storm.", "Thunderstorm, hurricane, tornado", "Sandstorm, ice storm, derecho, typhoon"],
+ ["Name a type of cloud.", "Cumulus, storm cloud, cirrus", "Stratus, lenticular, mammatus, nimbostratus"],
+ ["Name something that can fall from the sky.", "Rain, snow, hail", "Sleet, meteorite, volcanic ash, freezing rain"],
+ ["Name a tool for measuring weather.", "Thermometer, rain gauge", "Anemometer, barometer, hygrometer, weather balloon"],
+ ["Name something moved or powered by wind.", "Kite, sailboat, wind turbine, leaves", "Dandelion seeds, sand dunes, pollen, wind chime"],
+ ["Name a natural disaster.", "Earthquake, tsunami, tornado, flood", "Landslide, drought, sinkhole, avalanche"],
+ ["Name a desert.", "Sahara", "Gobi, Atacama, Mojave, Kalahari, Antarctica"]]},
+{id:"b15",age:1,n:5,t:"Amazing Inventions",c:"inventors, Canadian inventions, and inventions for hospitals, flying and talking over distance.",p:[
+ ["Name a famous inventor.", "Thomas Edison, Alexander Graham Bell, Nikola Tesla", "Hedy Lamarr, Johannes Gutenberg, Garrett Morgan, Leonardo da Vinci"],
+ ["Name something invented by a Canadian or in Canada.", "Basketball, insulin as a treatment, snowmobile", "Canadarm, IMAX, egg carton, walkie-talkie"],
+ ["Name an invention that uses wheels.", "Car, bike, train", "Wheelbarrow, pizza cutter, roller skates, wheelchair"],
+ ["Name an invention that lets people talk over a distance.", "Telephone, email, radio", "Telegraph, fax machine, satellite, baby monitor"],
+ ["Name something people used before they had electricity.", "Candle, fireplace", "Oil lamp, icebox, sundial, washboard"],
+ ["Name an invention you’d find in a hospital.", "X-ray machine, thermometer, stethoscope", "MRI scanner, pacemaker, syringe, ventilator"],
+ ["Name an invention that helps people fly or float through the air.", "Airplane, helicopter, rocket", "Glider, parachute, blimp, hot-air balloon"]]},
+{id:"b16",age:1,n:6,t:"Deep Oceans",c:"sharks, ocean mammals, boneless animals, deep-sea creatures and names of seas.",p:[
+ ["Name a sea creature with no bones.", "Jellyfish, octopus, squid", "Sponge, sea urchin, coral, any shark"],
+ ["Name a type of shark.", "Great white, hammerhead", "Goblin, whale shark, nurse, mako, wobbegong"],
+ ["Name an ocean, sea or bay.", "Pacific, Atlantic, Arctic, Indian", "Southern Ocean, Baltic Sea, Hudson Bay, Bay of Fundy"],
+ ["Name something that travels on or under water.", "Boat, ship, submarine", "Kayak, hovercraft, icebreaker, jet ski"],
+ ["Name an animal from the deep, dark ocean.", "Anglerfish, giant squid", "Gulper eel, vampire squid, tube worm, dumbo octopus"],
+ ["Name a mammal that lives in the ocean.", "Whale, dolphin, seal", "Manatee, narwhal, sea otter, dugong"],
+ ["Name something you’d find on the ocean floor.", "Sand, shipwreck, coral", "Hydrothermal vent, volcano, internet cable, sea cucumber"]]},
+{id:"b21",age:2,n:1,t:"Space Exploration",c:"space agencies, rovers, telescopes, moons, and what makes space dangerous.",p:[
+ ["Name a space agency or space company.", "NASA, SpaceX, Canadian Space Agency", "ESA, JAXA, ISRO, Blue Origin"],
+ ["Name a spacecraft that has landed on Mars.", "Curiosity, Perseverance", "Sojourner, Viking 1, InSight, Zhurong"],
+ ["Name a telescope used to study space.", "Hubble, James Webb", "Chandra, Kepler, Euclid, Arecibo"],
+ ["Name a country, other than Canada or the United States, whose citizen has been to space.", "Russia, China, Japan", "India, United Arab Emirates, Hungary, Mongolia"],
+ ["Name a moon of any planet.", "The Moon, Europa, Titan", "Phobos, Enceladus, Miranda, Triton"],
+ ["Name something that makes space dangerous for people.", "No air, radiation, cold", "Micrometeoroids, bone loss, solar flares, isolation"],
+ ["Name something satellites are used for.", "GPS, TV, weather, internet", "Tracking wildlife, search and rescue, mapping ice, spying"]]},
+{id:"b22",age:2,n:2,t:"Electricity and Energy",c:"conductors, insulators, components, units and ways to make electricity.",p:[
+ ["Name something that conducts electricity.", "Copper, gold, tap water", "Graphite, the human body, plasma, aluminum"],
+ ["Name something that insulates against electricity.", "Rubber, plastic, wood", "Ceramic, glass, air, silicone"],
+ ["Name a way to generate electricity.", "Solar, wind, hydro, nuclear", "Geothermal, tidal, biomass, hand crank"],
+ ["Name an electronic component.", "Battery, LED, resistor, switch", "Capacitor, transistor, relay, potentiometer"],
+ ["Name a form of energy.", "Heat, light, electrical, kinetic", "Elastic, chemical, gravitational, sound"],
+ ["Name a unit used in science.", "Metre, gram, volt, second", "Joule, pascal, kelvin, candela"],
+ ["Name something in nature that makes or senses electricity.", "Lightning, electric eel", "Platypus, electric ray, nerve cells, shark"]]},
+{id:"b23",age:2,n:3,t:"Computers and AI",c:"languages, computer parts, file types, cyberattacks and computing pioneers.",p:[
+ ["Name a programming language.", "Python, Java, Scratch, JavaScript", "COBOL, Haskell, Rust, Fortran"],
+ ["Name a part of a computer.", "CPU, RAM, keyboard, screen", "Heat sink, power supply, motherboard, SSD"],
+ ["Name something AI is used for.", "Chatbots, self-driving cars, homework help", "Spotting cancer, spam filters, forecasting weather, catching fraud"],
+ ["Name a type of cyberattack or malware.", "Virus, phishing, Trojan", "Ransomware, worm, DDoS, keylogger"],
+ ["Name a person who shaped computing.", "Alan Turing, Bill Gates, Steve Jobs", "Grace Hopper, Ada Lovelace, Geoffrey Hinton, Tim Berners-Lee"],
+ ["Name a file type or extension.", "PDF, JPG, MP3, DOC", "STL, CSV, SVG, INO"],
+ ["Name something used to put information into a computer.", "Mouse, keyboard, microphone", "Barcode scanner, stylus, fingerprint reader, webcam"]]},
+{id:"b24",age:2,n:4,t:"Flight",c:"airplane parts, flying machines, forces, aircraft materials and flight pioneers.",p:[
+ ["Name a part of an airplane.", "Wing, engine, cockpit, tail", "Aileron, rudder, fuselage, winglet"],
+ ["Name a machine that flies.", "Airplane, helicopter, drone", "Glider, airship, autogyro, jetpack"],
+ ["Name a flying animal that isn’t a bird.", "Bat, bee, butterfly, fly", "Dragonfly, beetle, moth, pterosaur"],
+ ["Name an airline.", "Air Canada, WestJet", "Qantas, Porter, KLM, Emirates"],
+ ["Name a material used to build something that flies.", "Aluminum, metal, paper", "Carbon fibre, titanium, fabric, balsa wood"],
+ ["Name a force or science word linked to flight.", "Lift, gravity, thrust, drag", "Turbulence, air pressure, angle of attack, Mach"],
+ ["Name a person linked to the history of flight.", "Wright brothers, Amelia Earhart", "Bessie Coleman, Chuck Yeager, Montgolfier brothers, Leonardo da Vinci"]]},
+{id:"b25",age:2,n:5,t:"The Human Machine",c:"body systems, cell parts, scientific bone names, nutrients and diseases.",p:[
+ ["Name a body system.", "Digestive, nervous, respiratory", "Endocrine, lymphatic, integumentary, urinary"],
+ ["Name a bone by its scientific name.", "Femur, cranium, tibia", "Scapula, patella, humerus, stapes"],
+ ["Name a part of a cell.", "Nucleus, membrane, mitochondria", "Ribosome, vacuole, Golgi body, lysosome"],
+ ["Name a part of the eye or the ear.", "Pupil, iris, eardrum", "Cochlea, retina, cornea, optic nerve"],
+ ["Name a nutrient your body needs.", "Vitamin C, protein, calcium", "Zinc, folate, iodine, magnesium"],
+ ["Name a disease caused by germs.", "Flu, cold, COVID-19", "Malaria, tetanus, cholera, measles"],
+ ["Name a reflex, or something your body does automatically.", "Blink, sneeze, cough", "Goosebumps, pupils shrinking, knee jerk, shiver"]]},
+{id:"b26",age:2,n:6,t:"Materials and Chemistry",c:"elements, metals, gases, acids, mixtures and crystals.",p:[
+ ["Name a chemical element.", "Oxygen, hydrogen, gold, iron", "Tungsten, krypton, bismuth, selenium"],
+ ["Name a metal.", "Iron, gold, silver, copper", "Titanium, cobalt, magnesium, platinum"],
+ ["Name something acidic.", "Lemon juice, vinegar, stomach acid", "Coffee, pop, tomato, battery acid"],
+ ["Name a chemical change.", "Burning, rusting, baking", "Digestion, photosynthesis, fireworks, milk going sour"],
+ ["Name a gas.", "Oxygen, helium, carbon dioxide", "Argon, ozone, methane, ammonia"],
+ ["Name a mixture.", "Salt water, salad, air", "Concrete, brass, soil, blood"],
+ ["Name a mineral, crystal or gemstone.", "Diamond, salt, ruby, quartz", "Pyrite, fluorite, garnet, topaz"]]},
+{id:"b31",age:3,n:1,t:"AI and Cybersecurity",c:"AI models, machine learning terms, cyberattacks, security terms and tech jobs.",p:[
+ ["Name an AI model or AI tool.", "ChatGPT, Gemini, Claude", "AlphaFold, Llama, Whisper, AlphaGo"],
+ ["Name a type of cyberattack.", "Phishing, DDoS, virus", "Man-in-the-middle, SQL injection, credential stuffing, zero-day"],
+ ["Name a way to protect an online account.", "Strong password, two-factor", "Passkey, security key, password manager, fingerprint"],
+ ["Name a cybersecurity term.", "Firewall, encryption, hacker", "Hash, salt, RSA, digital certificate"],
+ ["Name a job in computing.", "Programmer, data scientist", "Penetration tester, UX designer, database administrator, robotics engineer"],
+ ["Name a machine learning term.", "Training, neural network, data", "Gradient descent, epoch, backpropagation, overfitting"],
+ ["Name a problem AI can cause.", "Fake information, job losses, cheating", "Bias, deepfakes, energy use, privacy loss"]]},
+{id:"b32",age:3,n:2,t:"Extreme Space",c:"space objects, galaxies, named stars, astronomers and missions.",p:[
+ ["Name a type of object in space.", "Black hole, star, planet", "Quasar, magnetar, brown dwarf, nebula"],
+ ["Name a galaxy.", "Milky Way, Andromeda", "Sombrero, Whirlpool, Triangulum, Large Magellanic Cloud"],
+ ["Name a scientist who studied space.", "Einstein, Hawking, Galileo", "Vera Rubin, Jocelyn Bell Burnell, Chandrasekhar, Kepler"],
+ ["Name something that travels at or very near the speed of light.", "Light, radio waves", "Neutrinos, gravitational waves, gamma rays, cosmic rays"],
+ ["Name a space mission.", "Apollo 11, Voyager", "New Horizons, Rosetta, DART, Parker Solar Probe"],
+ ["Name a star.", "The Sun, Polaris", "Betelgeuse, Vega, Rigel, Antares"],
+ ["Name something a long spaceflight does to the body.", "Weaker muscles, weaker bones", "Vision changes, puffy face, getting taller, kidney stones"]]},
+{id:"b33",age:3,n:3,t:"Electronics and Robotics",c:"sensors, components, boards, motors, printing materials and protocols.",p:[
+ ["Name a type of sensor.", "Temperature, light, ultrasonic", "Hall effect, strain gauge, lidar, encoder"],
+ ["Name an electronic component.", "Resistor, LED, capacitor", "MOSFET, op-amp, crystal oscillator, relay"],
+ ["Name a microcontroller, or a board you can program.", "Arduino, Raspberry Pi", "ESP32, micro:bit, STM32, Teensy"],
+ ["Name a motor or actuator.", "Servo, DC motor, stepper", "Solenoid, brushless motor, pneumatic cylinder, piezo"],
+ ["Name a material used in 3D printing.", "PLA, ABS, plastic", "TPU, PETG, resin, titanium powder"],
+ ["Name a way devices communicate.", "Wi-Fi, Bluetooth, USB", "I2C, SPI, CAN bus, Zigbee"],
+ ["Name an industry or field that uses robots.", "Car making, medicine, warehouses", "Agriculture, mining, nuclear cleanup, film"]]},
+{id:"b34",age:3,n:4,t:"Biotech and the Body",c:"hormones, organelles, brain parts, viruses, medical devices and biologists.",p:[
+ ["Name a scientist known for biology or medicine.", "Darwin, Pasteur", "Rosalind Franklin, Frederick Banting, Katalin Karikó, Jennifer Doudna"],
+ ["Name a hormone.", "Insulin, adrenaline, testosterone", "Cortisol, melatonin, ghrelin, thyroxine"],
+ ["Name a part of a cell.", "Nucleus, mitochondria, ribosome", "Centriole, peroxisome, Golgi body, lysosome"],
+ ["Name a use of DNA technology.", "Solving crimes, ancestry tests, GMO crops", "Making insulin, gene therapy, mRNA vaccines, tracing outbreaks"],
+ ["Name a disease caused by a virus.", "Flu, COVID-19, cold", "Rabies, dengue, polio, shingles"],
+ ["Name a part of the brain.", "Frontal lobe, cerebellum, brain stem", "Hippocampus, amygdala, thalamus, corpus callosum"],
+ ["Name a medical machine or device.", "X-ray, MRI, pacemaker", "Dialysis machine, cochlear implant, ECG, insulin pump"]]},
+{id:"b35",age:3,n:5,t:"Energy and Climate",c:"energy sources, greenhouse gases, climate effects, storage and ways to save energy.",p:[
+ ["Name an energy source.", "Solar, wind, oil, nuclear", "Geothermal, tidal, biogas, peat"],
+ ["Name a greenhouse gas.", "Carbon dioxide, methane", "Nitrous oxide, water vapour, ozone, sulphur hexafluoride"],
+ ["Name a way a home can use less energy.", "Turn off lights, LED bulbs, insulation", "Heat pump, clothesline, smart thermostat, sealing drafts"],
+ ["Name an effect of climate change.", "Melting ice, hotter summers, rising seas", "Coral bleaching, ocean acidification, thawing permafrost, species moving"],
+ ["Name a way to store energy.", "Lithium-ion battery, AA battery", "Pumped hydro, flywheel, hydrogen, supercapacitor"],
+ ["Name a vehicle that can run on electricity.", "Car, bus, scooter, subway", "Ferry, golf cart, forklift, airplane"],
+ ["Name something that can be recycled.", "Paper, bottles, cans, glass", "Copper wire, car batteries, asphalt, phones"]]},
+{id:"b36",age:3,n:6,t:"Math and Secret Codes",c:"mathematicians, ciphers, big primes, 3D shapes, curves and patterns in nature.",p:[
+ ["Name a mathematician.", "Pythagoras, Euclid, Newton", "Emmy Noether, Ramanujan, Maryam Mirzakhani, Euler"],
+ ["Name a prime number bigger than 20.", "23, 29, 31, 37", "97, 101, 211, 997"],
+ ["Name a code or cipher.", "Caesar, Morse code, binary", "Vigenère, Enigma, pigpen, Braille"],
+ ["Name an irrational number.", "Pi, e, square root of 2", "Golden ratio, square root of 7, cube root of 2, pi + 1"],
+ ["Name a 3D shape.", "Cube, sphere, pyramid, cone", "Torus, dodecahedron, icosahedron, frustum"],
+ ["Name a curve, or a type of function.", "Parabola, line, circle, sine", "Hyperbola, catenary, logarithm, cardioid"],
+ ["Name a mathematical pattern or shape found in nature.", "Honeycomb, snowflake, shell spiral", "Fern fractals, sunflower seeds, Romanesco broccoli, branching rivers"]]}];
+// Final Dives: two per age group, Game 1 then Game 2
+const FINALS=[
+["Name three things that can move without legs.", "car, snake, ball, fish", "cloud, river, wheelchair, worm, leaf in the wind, elevator"],
+["Name three things that are made mostly of water.", "ice, snow, ocean, rain", "jellyfish, cucumber, watermelon, cloud, tea, people"],
+["Name three things that need electricity to work.", "TV, phone, fridge, lights", "your nerves, an elevator, a hearing aid, a streetcar, a 3D printer"],
+["Name three things that can travel faster than a person can run.", "car, cheetah, airplane, train", "sound, a hailstone, the Moon, an ostrich, a tsunami"],
+["Name three things that get hot while they work.", "oven, computer, light bulb, car engine", "brake pads, a drill bit, your muscles, a 3D printer nozzle, a data centre"],
+["Name three things you’d find in a science lab.", "microscope, beaker, goggles, test tube", "fume hood, centrifuge, eyewash station, litmus paper, pipette"],
+["Name three technologies that use waves of any kind.", "radio, microwave oven, Wi-Fi, phone", "sonar, ultrasound scan, LIGO, noise-cancelling headphones, police radar"],
+["Name three quantities that scientists measure.", "temperature, mass, speed, time", "entropy, viscosity, luminosity, pH, magnetic field strength"]];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), AGES=['7–9','9–11','11–14','15+'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#ff7a4d','#f6cf5f','#7fe0c3','#ff9ecb','#9fc8ff','#c9f26b','#d2a8ff','#ffffff'];
+const NAMES=['Sigmas','Rizzlers','Aura Farmers','Six Sevens','Goats','Lock-In Legends','Skibidis','NPCs'];
+const ZONES=[['Sunlight zone',0,'#2c5f97'],['Twilight zone',200,'#244680'],['Midnight zone',1000,'#1c2660'],['Abyss',4000,'#150c33'],['Hadal trenches',6000,'#0B0A14']];
+const END=11000, TOP=7;
+const BONUS={id:'brain',age:-1,n:9,t:'Brainrot Bonus',c:'prime numbers, toilet parts, minerals, lab safety rules and things that come in sixes and sevens',p:[
+ ['Name a two-digit prime number. Yes, 67 counts.','11, 13, 17, 23, 67','29, 41, 53, 83, 89, 97'],
+ ['Name a part of a real toilet. Skibidi science!','Seat, Lid, Handle, Bowl, Tank','Flapper, Float, Fill valve, Wax ring, Trap, Siphon jet'],
+ ['Name something that gets cooked. Literally cooked.','Pizza, Eggs, Toast, Popcorn, Cookies','Clay pot, Glass, Steel, Bricks, Pottery, Caramel'],
+ ['Name the animal with the most aura.','Lion, Shark, Eagle, Wolf, Tiger','Mantis shrimp, Axolotl, Honey badger, Tardigrade, Octopus, Peregrine falcon'],
+ ['Name a real mineral you can mine in Minecraft. La peace counts.','Diamond, Gold, Iron, Coal, Emerald','Lapis lazuli, Quartz, Copper, Amethyst, Obsidian, Calcite'],
+ ['Six-seven! Name something that comes in sixes or sevens.','Days of the week, Continents, Insect legs, Colours of the rainbow, Sides of a hexagon','Notes in a music scale, Faces of a cube, Guitar strings, Quarks, Wonders of the world, Snowflake arms'],
+ ['Name something you must NEVER do in a science lab. Or Grandpa says hit the road.','Eat, Drink, Run, Touch chemicals, Play with fire','Smell straight from the flask, Wear sandals, Pour water into acid, Point a test tube at someone, Leave a burner on']]};
+DIVES.push(BONUS);
+let S={tab:'team',age:1,picks:['b11','b12','b13'],final:FINALS[2][0],teams:NAMES.slice(0,4),secs:25,mins:6,mute:false,quiet:false,game:null,solo:null,soloAge:1,draft:null};
+let mine=[], db=null, note='', tick=null, sure='';
+
+// ---------- saving ----------
+const KEY='krillion-meme-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const saveMine=()=>{try{localStorage.setItem(KEY+'-mine',JSON.stringify(mine))}catch{}};
+const all=()=>[...DIVES,...mine], dive=id=>all().find(d=>d.id===id);
+
+// ---------- ocean ----------
+const zoneOf=m=>ZONES.filter(z=>m>=z[1]).pop()[0];
+const yOf=m=>{m=Math.min(Math.max(m,0),END);let i=ZONES.filter(z=>m>=z[1]).length-1;const a=ZONES[i][1],b=ZONES[i+1]?.[1]??END;return Math.min(TOP+(i+(m-a)/(b-a))*18.6,95)};
+// pixel sprites: X body, D shade, W white, K black, G glow
+const KRILL='..................X.X.|.................X.X..|.......XXXXXX...X.X...|.....XXXDXXXDXXXXX....|....XXDXXXDXXXXWWXX...|X..XXXDXXXDXXXXWKXXX..|XXXXDXXXDXXXDXXWWXXX..|.XXXDXXXDXXXDXXXXXX...|XXXXXDDDXDDDXDDDDD....|XX.XXDDDDDDDDDDD......|X...XDDDDDDDDD........|......X.X.X.X.X.......|.....X.X.X.X.X........|.....X.X.X.X..........';
+const FISH='..XXXXX.....|X.XXXXXXX...|XXXXXXXKXX..|XXXXXXXXXXX.|XXDDDDDDDD..|X.DDDDDDD...|...DDDDD....';
+const JELLY='...XXXXX...|.XXXXXXXXX.|XXXWXXXXXXX|XXXXXXXXXXX|XDXDXDXDXDX|.X..X..X...|.X..X..X...|..X..X..X..|..X..X..X..|.X..X..X...|.X..X..X...|..X.....X..';
+const WHALE='X...X.............................|XX.XX.........XXXXXXXXXXX.........|.XXX.......XXXXXXXXXXXXXXXXXX.....|..XX....XXXXXXXXXXXXXXXXXXXXXXX...|..XXX.XXXXXXXXXXXXXXXXXXXXXXXXXX..|...XXXXXXXXXXXXXXXXXXXXXXXXXWKXXX.|....XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX|.....XXXXXXXXXXXXXXXXXXDDDDDDDDDDD.|......DDDDDDDDDDDDDDDDDDDDDDDDDDD.|.........DDDDDDDDDDDDDDDDDDDDDD...|..............DDDXXDDDDDDD........|..............XXX.................|.............XX...................';
+const ANGLER='..............XXXX....|.............X....G...|.............X...GGG..|.......XXXXXXXX...G...|.....XXXXXXXXXXXX.....|X...XXXXXXXXXWWXXX....|XX.XXXXXXXXXXWKXXXX...|XXXXXXXXXXXXXXXXXXX...|.XXXXXXXXXXXXWKWKW....|.XXXXXXXXXXXKKKKKK....|XXXDDDDDDDDDDWKWK.....|XX.DDDDDDDDDDDDDDD....|X...DDDDDDDDDDDDD.....|......DDDDDDDD........';
+const px=(m,c,at='')=>{const R=m.split('|'),w=R[0].length,d={X:'',D:'',W:'',K:'',G:''};R.forEach((r,y)=>{for(const x of r.matchAll(/X+|D+|W+|K+|G+/g))d[x[0][0]]+=`M${x.index} ${y}h${x[0].length}v1h-${x[0].length}z`});
+  return `<svg ${at} viewBox="0 0 ${w} ${R.length}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d.X+d.D}" fill="${c}"/><path d="${d.D}" fill="#1E1140" opacity=".4"/><path d="${d.W}" fill="#fff"/><path d="${d.K}" fill="#0B0A14"/><path d="${d.G}" fill="#E8B84B"/></svg>`};
+const krill=c=>px(KRILL,c), life=(m,x,y,w,c)=>px(m,c,`class="life" style="left:${x}%;top:${y}%;width:${w}px"`);
+const fish=(x,y,w,c)=>life(FISH,x,y,w,c), jelly=(x,y,w,c)=>life(JELLY,x,y,w,c);
+const STARS=[[6,14],[17,38],[28,10],[41,30],[52,8],[63,24],[71,46],[94,60],[35,62],[10,66]];
+$('#ocean').innerHTML='<div id="sea">'+STARS.map(([x,y],i)=>`<i class="star" style="left:${x}%;top:${y*TOP/100}%;width:${i%3?4:6}px;height:${i%3?4:6}px"></i>`).join('')+px('..XXXX..|.XXXXXX.|XXDXXXXX|XXXXXDXX|XXXXXDXX|XXXDXXXX|.XXXXXX.|..XXXX..','#f3dfa6','class="life" style="right:5%;top:.9%;width:56px"')+ZONES.map((z,i)=>`<div class="zone" style="top:${TOP+i*18.6}%;background:${z[2]};--z:${z[2]};${i==4?'height:19%':''}"><b>${z[0]}<br>${i?'from '+z[1].toLocaleString('en-CA'):'0'} m</b></div>`).join('')
++[50,100,400,700,2000,3000,5000,7000,8000,9000].map(m=>`<span class="tick" style="top:${yOf(m)}%">${m.toLocaleString('en-CA')} m</span>`).join('')
++fish(30,21,40,'#5d93c8')+fish(40,23,32,'#5d93c8')+fish(24,38,36,'#4a6cae')+jelly(34,41,46,'#4a58a8')+jelly(70,57,40,'#3d4196')+jelly(28,66,44,'#33246b')+fish(58,71,38,'#33246b')+jelly(62,84,42,'#2b1a4d')+fish(34,89,34,'#2b1a4d')
++fish(62,13,44,'#6fa5d8')+fish(72,17,34,'#6fa5d8')+fish(80,12,38,'#6fa5d8')
++life(WHALE,60,30,170,'#3a639f')+life(ANGLER,72,52.5,100,'#4a3f9c')+`<svg class="life" style="left:0;bottom:0;width:100%;height:4.5%" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V36H20V28H44V36H70V44H110V36H140V28H152V10H176V28H188V40H230V48H262V36H290V28H330V36H344V16H362V32H380V40H400V60Z" fill="#2b1a4d"/></svg>`+'<div id="divers"></div></div>'
++[8,23,41,58,77,92].map((x,i)=>`<i class="bub" style="left:${x}%;width:${6+i%3*4}px;height:${6+i%3*4}px;animation-duration:${11+i*2}s;animation-delay:-${i*3}s"></i>`).join('');
+const SEA=2.7;
+$('#ocean').insertAdjacentHTML('beforeend','<div id="pop" aria-live="polite"></div>');
+let shown='',ended=false;
+function divers(){
+  let t; if(S.tab=='solo')t=[['You',S.solo?soloTotal():0]]; else {const tot=S.game?totals():S.teams.map(()=>0);t=(S.game?.teams||S.teams).map((n,i)=>[n,tot[i]])}
+  const key=S.tab+t.length,w=72/t.length;
+  if(key!=shown){shown=key;$('#divers').innerHTML=t.map((_,i)=>`<div class="diver" style="width:${w}%;left:${26+w*(i+.5)}%;top:${TOP}%">${krill(COL[i])}<span></span><span></span></div>`).join('');$('#divers').offsetHeight}
+  // the camera follows the group; a team left far above is pinned to the top edge with an arrow
+  const place=ms=>{const ys=ms.map(m=>yOf(m)*SEA),lo=Math.max(...ys),hi=Math.min(...ys);
+    let cam=lo-hi<62?(lo+hi)/2-48:lo-78;cam=Math.max(0,Math.min(cam,(SEA-1)*100));
+    $('#sea').style.transform=`translateY(${-cam/SEA}%)`;
+    [...$('#divers').children].forEach((e,i)=>{const up=ys[i]<cam+9&&cam>0;e.classList.toggle('up',up);e.style.top=(up?cam+9:ys[i])/SEA+'%';
+      const s=e.querySelectorAll('span');s[0].textContent=t[i][0];s[1].textContent=(up?'↑ ':'')+(t[i][1]||up?t[i][1].toLocaleString('en-CA')+' m':'')})};
+  const end=S.tab=='team'&&S.game&&steps(S.game)[S.game.i].k=='end',oc=$('#ocean');
+  if(end&&!ended){ended=true;oc.classList.remove('replay');$('#sea').style.transition='none';document.querySelectorAll('.diver').forEach(e=>e.style.transition='none');place(t.map(()=>0));oc.offsetHeight;
+    $('#sea').style.transition='';document.querySelectorAll('.diver').forEach(e=>e.style.transition='');oc.classList.add('replay')}
+  if(!end){ended=false;oc.classList.remove('replay')}
+  place(t.map(x=>x[1]));
+}
+
+// ---------- sound and clock ----------
+// Everything is made with the browser's own synth. Browsers stay silent until the first tap, so that tap wakes it up.
+let ac,out,bus;
+function wake(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.9;out.connect(c).connect(ac.destination)}if(ac.state!='running')ac.resume();if(!mt&&!tick)again()}catch{}}
+for(const e of['pointerdown','keydown'])document.addEventListener(e,wake,true);
+function tone(f,{at=0,d=.15,v=.25,type='square',to=0,bus:b}={}){if(!ac||S.mute)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(b||out);o.start(t);o.stop(t+d+.02)}
+function splash(d=.5,v=.35,from=2600,to=250,at=0){if(!ac||S.mute)return;const n=Math.floor(ac.sampleRate*d),bf=ac.createBuffer(1,n,ac.sampleRate),x=bf.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n)**2;
+  const t=ac.currentTime+at,q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=bf;f.type='lowpass';f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.value=v;q.connect(f).connect(g).connect(out);q.start(t)}
+const bubbles=(n,at=0)=>{for(let i=0;i<n;i++){const f=260+Math.random()*420;tone(f,{at:at+i*.09+Math.random()*.04,d:.07,v:.14,type:'sine',to:f*1.9})}};
+const tune=(a,step,o={})=>a.forEach((f,i)=>f&&tone(f,{at:i*step,d:step*1.6,v:.2,...o}));
+const FX={
+ horn(){[440,554,659].forEach(f=>[0,.16,.32].forEach((a,i)=>tone(f,{at:a,d:i==2?.55:.13,v:.11,type:'sawtooth'})))},
+ boom(){tone(150,{d:1.1,v:.55,type:'sine',to:38});splash(.5,.3,700,80)},
+ tap(){tone(440,{d:.05,v:.1,to:560})},
+ go(){tune([392,523,659],.09)},
+ tick(s){tone(s==1?1175:784,{d:.09,v:.28})},
+ up(){tone(311,{d:.35,v:.3,type:'sawtooth',to:233});tone(233,{at:.28,d:.7,v:.32,type:'sawtooth',to:155})},
+ dive(m){splash(.35+m/600,.4);tone(740,{at:.05,d:.35+m/500,v:.22,type:'triangle',to:m>=300?110:m>=150?220:370});bubbles(m>=300?7:m>=150?4:2,.3);if(m>=300)tune([659,784,988,1319],.07,{v:.12})},
+ miss(){tone(196,{d:.18,v:.24,to:165});tone(147,{at:.2,d:.35,v:.24,to:98})},
+ steal(){tone(330,{d:.16,v:.22,type:'sawtooth',to:990});tune([0,0,880,1175],.08)},
+ win(){splash(1.2,.3,1800,160);tone(880,{d:4.2,v:.1,type:'triangle',to:82});bubbles(26,.4);tune([523,523,523,698,0,523,698,880,1047],.14);setTimeout(()=>tune([523,659,784,1047,0,784,1047,1319],.15,{v:.26}),4600)}
+};
+// Background score: 'sea' on menus and scoring, 'calm' for research, 'rush' for prompts
+const CALM=[220,0,330,0,392,0,330,0,294,0,440,0,392,0,330,0,196,0,294,0,392,0,294,0,247,0,330,0,294,0,247,0],RUSH=[220,220,330,220,262,220,392,330,196,196,294,196,247,196,370,294];
+let mt=null;
+// ---------- meme layer ----------
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const CAP={300:['+300 AURA','GOATED','KRILLION RIZZ','LOCKED IN','W ANSWER','HE IS HIM'],200:['Lowkey fire','Aura +200','Solid W'],150:['Twin answer!','Mid... but a W','Lowkey fire'],100:['Mid answer','Everybody said that, bro'],50:['NPC answer','Everybody said that, bro','Mid'],0:['HIT THE ROAD, DUDE!','Bro thought it was state property','Cooked','That is not it, chief']};
+const SAY={'HIT THE ROAD, DUDE!':['Hit the road, dude!',.55,.9],'Bro thought it was state property':['State property?',.55,.95],'GOATED':['Goated!',1.1,1],'+300 AURA':['Plus three hundred aura!',1.2,1.1]};
+function say(t,p=1,r=1){if(S.mute)return;try{const u=new SpeechSynthesisUtterance(t);u.pitch=p;u.rate=r;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+function pop(html,cls=''){const e=$('#pop');if(!e)return;clearTimeout(pop.t);e.className=cls;e.innerHTML=html;pop.t=setTimeout(()=>{e.innerHTML='';e.className=''},cls?2600:1800)}
+function meme(m){const c=pick(CAP[m]??CAP[0]);pop(`<b>${esc(c)}</b>`);const v=SAY[c];if(v)setTimeout(()=>say(...v),m?500:250);if(m>=300)FX.horn();if(!m)FX.boom()}
+const HAND='..XX......|.XXXX.XX..|.XXXXXXXX.|XXXXXXXXXX|XXXXXXXXXX|XXXXXXXXX.|.XXXXXXXX.|..XXXXXX..|..XXXXXX..|..DDDDDD..';
+function sixseven(){FX.horn();say('six seven!',1.3,1.05);pop(`<div class="ss"><i>${px(HAND,'#E8B84B')}</i><b>6&nbsp;7</b><i>${px(HAND,'#E8B84B')}</i></div>`,'big')}
+let k6=0;document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='6')k6=Date.now();else if(e.key=='7'&&Date.now()-k6<1200){k6=0;sixseven()}});
+let clk='';
+const again=()=>music(tick&&clk!='steal'?clk:'sea');
+document.addEventListener('visibilitychange',()=>document.hidden?musicOff():again());
+function musicOff(){clearInterval(mt);mt=null;if(bus&&ac){try{bus.gain.cancelScheduledValues(ac.currentTime);bus.gain.setTargetAtTime(0,ac.currentTime,.04)}catch{}const b=bus;bus=null;setTimeout(()=>b.disconnect(),400)}}
+// The sea track is slow chords that drop in pitch as the deepest team reaches each new zone
+const SEA_CH=[[220,262,330,392],[175,220,262,330],[196,247,294,392],[165,196,247,330]];
+const low=()=>{const t=S.tab=='solo'?[S.solo?soloTotal():0]:S.tab=='team'&&S.game?totals():[0];return 2**(-ZONES.filter(z=>Math.max(...t)>=z[1]).length/6+1/6)};
+function music(kind){musicOff();if(!ac||S.quiet||S.mute||document.hidden)return;const b=bus=ac.createGain(),t0=ac.currentTime;b.gain.setValueAtTime(.0001,t0);b.gain.linearRampToValueAtTime({sea:.32,calm:.5,rush:.45}[kind],t0+(kind=='sea'?1.5:.05));b.connect(out);
+  const N=kind=='calm'?CALM:RUSH,st={sea:.6,calm:.27,rush:.17}[kind];let i=0,next=t0+.05;
+  mt=setInterval(()=>{if(next<ac.currentTime)next=ac.currentTime+.02;while(next<ac.currentTime+.35){const at=next-ac.currentTime;
+    if(kind=='sea'){const c=SEA_CH[Math.floor(i/8)%4],k=low(),n=i%8;
+      if(n==0){c.slice(0,3).forEach(f=>tone(f*k,{at,d:5.4,v:.1,type:'triangle',bus:b}));tone(c[0]*k/2,{at,d:5.2,v:.26,type:'sine',bus:b})}
+      if([0,3,5,6].includes(n))tone(c[[0,0,0,2,0,3,1][n]]*k*2,{at,d:1.5,v:.09,type:'sine',bus:b});
+      if(n==4&&i%16>8)[0,.1,.19].forEach((x,q)=>tone(380+q*90,{at:at+x,d:.08,v:.07,type:'sine',to:800+q*150,bus:b}))}
+    else{const calm=kind=='calm',f=N[i%N.length];if(f)tone(f*(calm?1:2),{at,d:calm?.5:.14,v:.16,type:calm?'triangle':'square',bus:b});if(i%8==0)tone(N[i%N.length]/2,{at,d:calm?1.6:.5,v:.3,type:'triangle',bus:b})}
+    i++;next+=st}},100)}
+const fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);
+const clock=s=>`<div class="clock" id="clock"><span class="num" role="timer">${fmt(s)}</span><div class="bar"><i></i></div></div>`;
+function stop(){const on=tick;clearInterval(tick);tick=null;if(on&&clk!='steal')again()}
+function run(secs,done,kind){stop();wake();clk=kind=='steal'?kind:kind=='research'?'calm':'rush';if(kind!='steal'){FX.go();musicOff();setTimeout(()=>tick&&again(),250)}else FX.steal();const end=Date.now()+secs*1000;let last=secs;
+  const f=()=>{const ms=Math.max(0,end-Date.now()),s=Math.ceil(ms/1000),c=$('#clock');if(!c)return stop();
+    c.querySelector('.num').textContent=fmt(s);c.querySelector('i').style.width=ms/secs/10+'%';c.classList.toggle('low',s<=5);
+    if(s!=last&&s<=5&&s>0)FX.tick(s);last=s;if(!ms){stop();FX.up();done?.()}};
+  tick=setInterval(f,100);f()}
+
+// ---------- team game ----------
+const steps=g=>{const o=[];g.dives.forEach((d,i)=>{o.push({k:'research',d:i});d.p.forEach((_,j)=>o.push({k:'prompt',d:i,j}))});if(g.final)o.push({k:'final'});o.push({k:'end'});return o};
+const cell=(g,s,t)=>(g.sc[s]??={})[t]??={p:[],s:0};
+const totals=()=>{const g=S.game;return g.teams.map((_,t)=>Object.values(g.sc).reduce((a,r)=>a+(r[t]?r[t].p.reduce((x,y)=>x+(y||0),0)+(r[t].s?100:0):0),0))};
+// answers.json holds the long lists, matched by prompt and short list, so an edited copy of a dive uses its own answers
+const LONG=new Map();
+const entries=p=>LONG.get(p.join('|'))?.map(a=>({t:a[0],k:a[1],m:[100,100,200,300,300,300][a[1]],n:[a[0],...a[2]],note:a[3]}))||[...split(p[1]).map(x=>({t:x,k:0,m:100,n:[x]})),...split(p[2]).map(x=>({t:x,k:3,m:300,n:[x]}))];
+const lists=p=>{const E=entries(p);return [['Common',[0,1]],['Less common',[2]],['Rare',[3,4]],['Rarest',[5]]].map(([h,k])=>{const a=E.filter(x=>k.includes(x.k));return a.length?`<p><b class="h">${h}:</b> ${a.slice(0,40).map(x=>esc(x.t)+(x.note?` <span class="soft">(${esc(x.note)})</span>`:'')).join(', ')}${a.length>40?`, and ${a.length-40} more`:''}</p>`:''}).join('')||'<p>No answers listed.</p>'};
+const list=p=>`<div class="ans">${lists(p)}<p class="soft">Other right answers count too. The host decides.</p></div>`;
+const verdict=(v,p)=>{if(!v.trim())return '';const h=judge(v,p),a=norm(v),near=!h&&a.length>3&&entries(p).find(e=>e.n.some(n=>norm(n).includes(a)));return h?`Yes: ${h.t}${h.note?'. '+h.note:''}`:near?`Close to: ${near.t}`:'Not on our list. You decide.'};
+const now=()=>{const g=S.game,s=steps(g)[g.i];return s.k=='final'?[g.final,...(FINALS.find(f=>f[0]==g.final)||[0,'','']).slice(1)]:g.dives[s.d].p[s.j]};
+function scoreboard(n){const g=S.game,r=g.sc[g.i]||{},wrong=g.teams.filter((_,t)=>r[t]?.p[0]===0).length,st=g.teams.filter((_,t)=>r[t]?.s).length;
+  return `<div>${g.teams.map((nm,t)=>{const c=r[t]||{p:[],s:0},other=wrong-(c.p[0]===0?1:0);
+  return `<div class="sc"><strong><i style="background:${COL[t]}"></i>${esc(nm)}</strong><div style="display:grid;gap:12px">${[...Array(n)].map((_,a)=>`<div class="pts">${[300,150,50,0].map(v=>`<button data-sc="${t},${a},${v}" aria-pressed="${c.p[a]===v}" aria-label="${esc(nm)}${n>1?' answer '+(a+1):''}: ${v} metres">${v}</button>`).join('')}${n==1?`<button data-steal="${t}" aria-pressed="${!!c.s}" ${!c.s&&(other<1||st>=wrong)?'disabled':''}>Steal +100</button>`:''}</div>`).join('')}</div></div>`}).join('')}</div>`}
+const KEYLINE='<p class="soft"><b>300</b> only team with it. <b>150</b> one other team has it. <b>50</b> three or more teams. <b>0</b> wrong or blank.</p>';
+const foot=next=>`<div class="row foot"><button data-a="back" ${S.game.i?'':'disabled'}>Back</button><button class="go" data-a="next">${next}</button></div>`;
+function viewGame(){const g=S.game,st=steps(g),s=st[g.i],d=g.dives[s.d];
+  if(s.k=='research')return `<h2>Dive ${s.d+1} of ${g.dives.length}: ${esc(d.t)}</h2><p class="big" style="font-size:clamp(30px,3.4vw,50px)">Research time. ${d.c?'Collect '+esc(d.c):'Find rare facts about this topic.'}</p><p class="soft">Write what you find on your marker board. Hunt for answers nobody else will think of.</p>${clock(g.mins*60)}<div class="row"><button class="go" data-a="start">Start research timer</button></div>${foot('Start the dive')}`;
+  if(s.k=='end'){const t=totals(),o=g.teams.map((n,i)=>[n,t[i],i]).sort((a,b)=>b[1]-a[1]),top=o.filter(x=>x[1]==o[0][1]);
+    return `<h2>${top.length>1?'It is a tie: '+top.map(x=>esc(x[0])).join(' and '):esc(o[0][0])+(g.teams.length>1?' is GOATED!':' finished the dive!')}</h2><div>${o.map(x=>`<div class="rank"><span>${1+o.filter(y=>y[1]>x[1]).length}</span><i style="width:56px">${krill(COL[x[2]])}</i><span>${esc(x[0])}<br><small class="soft">${['Goated','Aura farmer','Lowkey cracked'][o.indexOf(x)]||'Still cooking'} · ${zoneOf(x[1])}</small></span><span class="num">${x[1].toLocaleString('en-CA')} m</span></div>`).join('')}</div><div class="row foot"><button data-a="back">Back to scores</button><button class="go" data-a="again">New game</button></div>`}
+  const fin=s.k=='final',p=fin?[g.final,...(FINALS.find(f=>f[0]==g.final)||[0,'','']).slice(1)]:d.p[s.j],secs=fin?60:g.secs;
+  return `<h3>${fin?'Final Dive: three answers each':`${esc(d.t)}, prompt ${s.j+1} of ${d.p.length}`}</h3><p class="big">${esc(p[0])}</p>${clock(secs)}<div class="row"><button class="go" data-a="start">Start ${secs} seconds</button><button data-a="score" ${g.open?'hidden':''}>Boards up, score it</button>${g.open&&!fin?'<button data-a="steal">10 second steal</button>':''}${g.open?`<button data-a="list">${g.list?'Hide':'Show'} answers</button>`:''}</div>${g.open?`<div class="chk"><input id="chk" autocomplete="off" aria-label="Check an answer" placeholder="Type an answer to check it" value="${esc(g.chk||'')}"><span id="cv" role="status">${esc(verdict(g.chk||'',p))}</span></div>`+KEYLINE+scoreboard(fin?3:1)+(g.list?list(p):''):''}${foot(fin?'See the winners':'Next')}`}
+function viewSetup(){const ds=[...DIVES.filter(d=>d.age==S.age||d.age<0),...mine];
+  return `<h2>The rarest right answer sinks deepest. No cap.</h2>
+<div><h3>Age group</h3><div class="row" style="margin-top:8px">${AGES.map((a,i)=>`<button data-age="${i}" aria-pressed="${S.age==i}">${a}</button>`).join('')}</div></div>
+<div><div class="row" style="justify-content:space-between"><h3>Dives, in the order you tap them</h3><div class="row"><button data-preset="0">Game 1</button><button data-preset="1">Game 2</button></div></div><div class="chips" style="margin-top:8px">${ds.map(d=>{const n=S.picks.indexOf(d.id);return `<button data-pick="${esc(d.id)}" aria-pressed="${n>=0}"><span>${esc(d.t||'Untitled dive')}</span><b>${n>=0?n+1:''}</b></button>`}).join('')}</div></div>
+<div><h3>Teams or solo players</h3><div class="teams" style="margin-top:8px">${S.teams.map((t,i)=>`<div class="team"><i style="background:${COL[i]}"></i><input id="t${i}" data-team="${i}" maxlength="20" aria-label="Name of team ${i+1}" value="${esc(t)}"><button data-rm="${i}" aria-label="Remove team ${i+1}" ${S.teams.length<2?'disabled':''}>×</button></div>`).join('')}${S.teams.length<8?'<button data-a="add">Add a team</button>':''}</div></div>
+<div class="two"><label>Seconds per prompt<select id="secs">${[15,25,40,60].map(v=>`<option ${S.secs==v?'selected':''}>${v}</option>`).join('')}</select></label><label>Research minutes<select id="mins">${[3,4,5,6,7,8].map(v=>`<option ${S.mins==v?'selected':''}>${v}</option>`).join('')}</select></label></div>
+<label>Final Dive prompt (leave empty to skip it)<input id="final" value="${esc(S.final)}"></label>
+<div class="row foot"><span class="soft" id="msg">${S.picks.length?'':'Pick at least one dive.'}</span><button class="go" data-a="play" ${S.picks.length?'':'disabled'}>Start the game</button></div>`}
+
+// ---------- solo ----------
+const soloTotal=()=>S.solo.r.reduce((a,x)=>a+x.m,0);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(the|a|an|any|some)\b/g,' ').replace(/[^a-z0-9+#]/g,'').replace(/(?<=..)ies$/,'y').replace(/(?<=...)(?<!s)s$/,'');
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]};
+const split=s=>s.split(/,(?![^(]*\))/).map(x=>x.trim()).filter(Boolean);
+const digits=x=>x.replace(/\D/g,'');
+function judge(ans,p){const a=norm(ans);if(!a)return null;const E=entries(p);
+  return E.find(e=>e.n.some(n=>norm(n)==a))||(a.length>5&&E.find(e=>e.n.some(x=>{const n=norm(x);return n.length>5&&digits(n)==digits(a)&&lev(a,n)<=(a.length>9?2:1)})))||null}
+function answer(text){const o=S.solo,d=o.dive,p=d.p[o.r.length];if(o.wait)return;stop();const h=judge(text,p);
+  o.wait={t:text.trim(),m:h?h.m:0,hit:h?.t,note:h?.note};o.r.push({m:o.wait.m});h?FX.dive(h.m):FX.miss();draw();if(/^(67|6 ?7|six ?seven)$/i.test(text.trim()))sixseven();else meme(h?h.m:0)}
+function viewSolo(){const o=S.solo;
+  if(!o){const ds=[...DIVES.filter(d=>d.age==S.soloAge||d.age<0),...mine];return `<h2>Dive on your own</h2><p class="soft">Type one answer per prompt. A common answer sinks you 100 m, a less common one 200 m and a rare one 300 m. If yours is right but not on our list, you can still claim 200 m.</p><div class="row">${AGES.map((a,i)=>`<button data-sage="${i}" aria-pressed="${S.soloAge==i}">${a}</button>`).join('')}</div><div class="chips">${ds.map(d=>`<button data-solo="${esc(d.id)}" ${d.p.length?'':'disabled'}><span>${esc(d.t||'Untitled dive')}</span></button>`).join('')}</div>`}
+  const d=o.dive,n=o.wait?o.r.length-1:o.r.length,p=d.p[n];
+  if(!p)return `<h2>You reached ${soloTotal().toLocaleString('en-CA')} m</h2><p class="big" style="font-size:clamp(30px,3.4vw,50px)">That is the ${zoneOf(soloTotal()).replace(/^[AHMST]/,c=>c.toLowerCase())}. The deepest possible dive here is ${(d.p.length*300).toLocaleString('en-CA')} m.</p><div class="row"><button class="go" data-solo="${esc(d.id)}">Try this dive again</button><button data-a="sexit">Pick another dive</button></div>`;
+  const w=o.wait;
+  return `<h3>${esc(d.t)}, prompt ${n+1} of ${d.p.length}</h3><p class="big">${esc(p[0])}</p>`+(w?`<p class="big" style="font-size:clamp(30px,3.4vw,50px);color:var(--gold)">${w.m?`${esc((w.hit||w.t).replace(/^./,c=>c.toUpperCase()))}: +${w.m} m`:w.t?`“${esc(w.t)}” is not on our list`:'No answer this time'}</p>${!w.m&&w.t?'<div class="row"><button data-a="claim">It is right, claim 200 m</button></div>':''}${w.note?`<p>${esc(w.note)}</p>`:''}<div class="ans">${lists(p)}</div><div class="row"><button class="go" data-a="snext" id="snext">${n+1<d.p.length?'Next prompt':'See my depth'}</button></div>`
+  :`${clock(o.secs)}<form id="sf" class="row"><input id="sa" autocomplete="off" aria-label="Your answer" placeholder="One answer" style="flex:1 1 220px;width:auto;font-size:27px"><button class="go">Dive</button></form>`)}
+function soloGo(){draw();if(S.solo&&!S.solo.wait&&S.solo.r.length<S.solo.dive.p.length){run(S.solo.secs,()=>answer($('#sa')?.value||''));$('#sa')?.focus()}}
+
+// ---------- my prompts ----------
+function viewMine(){const f=S.draft;
+  if(!f)return `<h2>Write your own dives</h2><p class="soft">Make a new dive or copy one of ours and change it. Your dives then show up in Team game and Solo dive.</p><div class="row"><button class="go" data-a="new">New dive</button></div>${note?`<p role="status">${esc(note)}</p>`:''}
+<div>${mine.map(d=>`<div class="item"><strong>${esc(d.t||'Untitled dive')}<br><small class="soft">${d.p.length} prompts</small></strong><button data-edit="${esc(d.id)}">Edit</button><button data-del="${esc(d.id)}">${sure==d.id?'Tap again to delete':'Delete'}</button></div>`).join('')||'<p class="soft">Nothing here yet.</p>'}</div>
+<h3>Copy one of ours</h3>${AGES.map((a,i)=>`<div><p class="soft" style="margin-bottom:6px">Ages ${a}</p><div class="chips">${DIVES.filter(d=>d.age==i).map(d=>`<button data-copy="${d.id}">${esc(d.t)}</button>`).join('')}</div></div>`).join('')}`;
+  return `<h2>${esc(f.t)||'New dive'}</h2><div class="two"><label>Topic<input id="dt" data-f="t" maxlength="40" value="${esc(f.t)}"></label><label>Research hint: collect…<input id="dc" data-f="c" value="${esc(f.c)}" placeholder="names of planets, moons and rockets"></label></div>
+<p class="soft">Separate answers with commas. Solo dives use these lists to score, and the host can show them in a team game.</p>
+${f.p.map((p,i)=>`<div class="ed"><label>Prompt ${i+1}<input id="p${i}a" data-p="${i},0" value="${esc(p[0])}" placeholder="Name something that…"></label><div class="two"><label>Common answers<input id="p${i}b" data-p="${i},1" value="${esc(p[1])}"></label><label>Rarer answers<input id="p${i}c" data-p="${i},2" value="${esc(p[2])}"></label></div><div class="row"><button data-dp="${i}">Remove prompt</button></div></div>`).join('')}
+<div class="row"><button data-a="addp">Add a prompt</button></div>
+<details><summary style="cursor:pointer;font-weight:400;padding:10px 0">Paste many prompts at once</summary><label>One per line: prompt | common answers | rarer answers. Rows copied from a spreadsheet work too.<textarea id="bulk" rows="5"></textarea></label><button data-a="bulk" style="margin-top:8px">Add these prompts</button></details>
+<div class="row foot"><button data-a="cancel">Cancel</button><span role="status">${esc(note)}</span><button class="go" data-a="keep">Save dive</button></div>`}
+const uid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clean=d=>({t:d.t,c:d.c,p:d.p});
+async function store(d,del){
+  mine=del?mine.filter(x=>x.id!=d.id):mine.some(x=>x.id==d.id)?mine.map(x=>x.id==d.id?d:x):[...mine,d];saveMine();
+  const local=()=>{mine=mine.map(x=>x.id==d.id?{...x,local:true}:x);saveMine()};
+  if(!db){local();note=del?'Deleted.':'Saved in this browser.';return}
+  try{const r=db.doc('dives/'+d.id);await(del?r.delete():r.set({t:d.t,c:d.c,json:JSON.stringify(d.p)}));note=del?'Deleted.':'Saved. It shows on any device where you open this page.'}catch{local();note=del?'Deleted in this browser only.':'Saved in this browser only.'}
+}
+
+// ---------- drawing and clicks ----------
+function draw(){const g=S.tab=='team'&&S.game;
+  $('#main').innerHTML=S.tab=='team'?(g?viewGame():viewSetup()):S.tab=='solo'?viewSolo():viewMine();
+  $('#nav').hidden=!!g||!!(S.tab=='solo'&&S.solo);$('#quit').hidden=!$('#nav').hidden;
+  $('#quit').textContent=sure=='quit'?'Tap again to leave':'Leave game';
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab==S.tab));
+  labels();divers();save()}
+function labels(){$('#snd').textContent='Sound: '+(S.mute?'off':'on');$('#mus').textContent='Music: '+(S.quiet?'off':'on')}
+const finish=()=>{if(S.solo.r.length>=S.solo.dive.p.length)FX.win();else FX.tap()};
+const top0=()=>{$('.side').scrollTop=0};
+const preset=k=>{S.picks=DIVES.filter(d=>d.age==S.age&&d.age>=0&&(d.n>3)==!!k).map(d=>d.id);S.final=FINALS[S.age*2+k][0]};
+const move=n=>{stop();const g=S.game;g.i=Math.max(0,Math.min(steps(g).length-1,g.i+n));g.open=!!g.sc[g.i]&&Object.keys(g.sc[g.i]).length>0;g.list=false;g.chk='';top0()};
+const ACT={
+ add(){S.teams.push(NAMES.find(n=>!S.teams.includes(n))||'Team '+(S.teams.length+1))},
+ play(){const ds=S.picks.map(dive).filter(d=>d?.p.length);if(!ds.length)return;S.game={i:0,dives:JSON.parse(JSON.stringify(ds.map(clean))),teams:S.teams.map((t,i)=>t.trim()||'Team '+(i+1)),final:S.final.trim(),secs:S.secs,mins:S.mins,sc:{},open:false,list:false};top0()},
+ back(){move(-1)},next(){move(1);steps(S.game)[S.game.i].k=='end'?(FX.win(),setTimeout(()=>{pop('<b>W GAME. GG!</b>');say('G G!',1.1,1)},900)):FX.tap()},
+ again(){S.game=null},
+ score(){stop();S.game.open=true},list(){S.game.list=!S.game.list;if(S.game.list)setTimeout(()=>$('.ans')?.scrollIntoView({block:'center'}))},
+ sexit(){S.solo=null},claim(){const o=S.solo;o.wait.m=200;o.r.at(-1).m=200;FX.dive(200);meme(200)},
+ new(){S.draft={id:uid(),t:'',c:'',p:[...Array(7)].map(()=>['','',''])};note='';top0()},
+ addp(){S.draft.p.push(['','',''])},cancel(){S.draft=null;note='';top0()},
+ bulk(){const r=$('#bulk').value.split('\n').map(l=>l.split(/\t|\|/).map(x=>x.trim())).filter(l=>l[0]).map(l=>[l[0],l[1]||'',l[2]||'']);S.draft.p=[...S.draft.p.filter(p=>p[0].trim()),...r];note=r.length+' added.'}
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset;
+  if(b.id=='sixseven')return sixseven();
+  if(b.id=='full'){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{b.textContent='Not available here'}return}
+  if(b.id=='snd'){S.mute=!S.mute;labels();if(S.mute)musicOff();else{FX.dive(150);again()}return save()}
+  if(b.id=='mus'){S.quiet=!S.quiet;labels();if(S.quiet)musicOff();else again();return save()}
+  if(b.id=='quit'){if(S.tab=='solo'){stop();S.solo=null}else if(sure!='quit'&&Object.keys(S.game.sc).length){sure='quit';$('#quit').textContent='Tap again to leave';return}else{stop();S.game=null}sure='';return draw()}
+  if(v.a=='start'){const g=S.game,s=steps(g)[g.i];return run(s.k=='research'?g.mins*60:s.k=='final'?60:g.secs,()=>{if(s.k!='research'){g.open=true;draw();$('#clock .num').textContent='Boards up, no cap!'}},s.k)}
+  if(v.a=='steal')return run(10,null,'steal');
+  if(v.a=='snext'){S.solo.wait=null;finish();return soloGo()}
+  if(v.solo){S.solo={dive:JSON.parse(JSON.stringify(clean(dive(v.solo)))),secs:dive(v.solo).age===0?40:25,r:[],wait:null};S.solo.dive.id=v.solo;top0();return soloGo()}
+  if(v.a=='keep'){const d=S.draft;d.p=d.p.map(p=>p.map(x=>x.trim()));const p=d.p.filter(p=>p[0]);if(!p.length){note='Write at least one prompt first.';return draw()}b.disabled=true;await store({id:d.id,t:d.t.trim()||'My dive',c:d.c.trim(),p});S.draft=null;top0();return draw()}
+  if(v.del){if(sure!=v.del){sure=v.del;return draw()}sure='';S.picks=S.picks.filter(x=>x!=v.del);await store({id:v.del},true);return draw()}
+  if(v.sc){stop();const[t,a,p]=v.sc.split(',').map(Number),g=S.game,c=cell(g,g.i,t);c.p[a]=c.p[a]===p?null:p;const r=g.sc[g.i];
+    const z=Object.values(r).filter(x=>x.p[0]===0).length;g.teams.forEach((_,i)=>{const x=r[i];if(x?.s&&z-(x.p[0]===0?1:0)<1)x.s=0});c.p[a]==null?FX.tap():(p?FX.dive(p):FX.miss(),meme(p))}
+  else if(v.steal){const c=cell(S.game,S.game.i,+v.steal);c.s=c.s?0:1;c.s?(FX.steal(),pop('<b>AURA HEIST! +100</b>')):FX.tap()}
+  else if(v.tab){S.tab=v.tab;note='';stop();top0()}
+  else if(v.age){S.age=+v.age;S.secs=S.age?25:40;preset(0)}
+  else if(v.sage)S.soloAge=+v.sage;
+  else if(v.preset)preset(+v.preset);
+  else if(v.pick)S.picks=S.picks.includes(v.pick)?S.picks.filter(x=>x!=v.pick):[...S.picks,v.pick];
+  else if(v.rm)S.teams.splice(+v.rm,1);
+  else if(v.copy){const d=dive(v.copy);S.draft=JSON.parse(JSON.stringify({...clean(d),id:uid(),t:d.t+' (mine)'}));note='';top0()}
+  else if(v.edit){S.draft=JSON.parse(JSON.stringify(dive(v.edit)));note='';top0()}
+  else if(v.dp)S.draft.p.splice(+v.dp,1);
+  else if(ACT[v.a])ACT[v.a]();else return;
+  if(!v.sc&&!v.steal&&!['next','claim'].includes(v.a))FX.tap();if(!v.del)sure='';draw()});
+document.addEventListener('input',e=>{const t=e.target,v=t.dataset;
+  if(v.team){S.teams[v.team]=t.value;divers()}else if(v.f)S.draft[v.f]=t.value;else if(v.p){const[i,j]=v.p.split(',');S.draft.p[i][j]=t.value}
+  else if(t.id=='secs'||t.id=='mins')S[t.id]=+t.value;else if(t.id=='final')S.final=t.value;else if(t.id=='chk'){S.game.chk=t.value;if(/^(67|six ?seven|6 7)$/i.test(t.value.trim()))sixseven();$('#cv').textContent=verdict(t.value,now())}else return;save()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='sf'&&$('#sa').value.trim())answer($('#sa').value)});
+
+function boot(d){
+  try{mine=JSON.parse(localStorage.getItem(KEY+'-mine'))||[]}catch{}
+  let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o)S={...S,...o,mute:o.quiet===undefined?false:o.mute};
+  S.picks=S.picks.filter(dive);
+  if(S.solo&&!S.solo.wait)soloGo();else draw();
+  (async()=>{try{db=await window.claude?.use?.('db');if(!db)return;
+    db.collection('dives').onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;
+      const r=q.docs.map(x=>{const v=x.data();try{return{id:x.id,t:String(v.t),c:String(v.c||''),p:JSON.parse(v.json)}}catch{}}).filter(Boolean);
+      const ids=r.map(x=>x.id);mine=[...r,...mine.filter(x=>!ids.includes(x.id)&&x.local)];saveMine();
+      if((S.tab=='mine'&&!S.draft)||(S.tab=='team'&&!S.game&&document.activeElement?.tagName!='INPUT')||(S.tab=='solo'&&!S.solo))draw()},()=>{})}catch{}})();
+}
+fetch('answers.json').then(r=>r.json()).then(a=>a.forEach(x=>LONG.set(x.k,x.a))).catch(()=>{});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
